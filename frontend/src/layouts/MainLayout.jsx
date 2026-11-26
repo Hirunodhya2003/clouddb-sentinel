@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import SPApparelLogo from "../components/branding/SPApparelLogo";
 import "../styles/sentinel-layout.css";
 
 export default function MainLayout() {
@@ -14,8 +15,7 @@ export default function MainLayout() {
     <div className="sentinel-shell">
       <aside className="sentinel-sidebar">
         <div className="sentinel-brand">
-          <span className="sentinel-brand-mark" aria-hidden="true">CD</span>
-          <strong>CloudDB Sentinel</strong>
+          <SPApparelLogo />
         </div>
 
         <nav className="sentinel-nav" aria-label="Main navigation">
@@ -27,16 +27,25 @@ export default function MainLayout() {
           </div>
 
           <div className="sentinel-nav-group">
-            <p>Product management</p>
+            <p>Fabric &amp; Accessories</p>
             <NavLink to="/products">Products</NavLink>
             <NavLink to="/categories">Categories</NavLink>
-            <NavLink to="/schema-viewer">Schema viewer</NavLink>
+            <NavLink to="/schema-viewer">Schema Viewer</NavLink>
           </div>
 
           <div className="sentinel-nav-group">
-            <p>Access management</p>
+            <p>Access Management</p>
             <NavLink to="/users">Users</NavLink>
-            <NavLink to="/roles">Roles &amp; permissions</NavLink>
+            <NavLink to="/roles">Roles &amp; Permissions</NavLink>
+          </div>
+
+          <div className="sentinel-nav-group">
+            <p>Auditing &amp; DB Admin</p>
+            <NavLink to="/audit-logs">Audit Logs</NavLink>
+            <NavLink to="/database-admin" end>Database Admin</NavLink>
+            <NavLink to="/database-admin/backups">Backup Management</NavLink>
+            <NavLink to="/database-admin/recovery-tests">Recovery Tests</NavLink>
+            <NavLink to="/settings">System Settings</NavLink>
           </div>
         </nav>
 
