@@ -1,2 +1,50 @@
 # Owner: Member 10
-# TODO: fill in
+# CloudDB Sentinel | S.P. Apparel — Backend CI Pipeline
+
+name: Backend CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "backend/**"
+
+jobs:
+  backend-test:
+    name: Python FastAPI Lint & Pytest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile-check Python sources
+        run: python -m compileall -q app
+
+      - name: Run Member 10 Auditing, Backup, Recovery & Admin tests
+        env:
+          PYTHONPATH: "."
+          DATABASE_URL: "sqlite:///:memory:"
+          JWT_SECRET: "github-actions-ci-secret-32-chars-minimum"
+        run: |
+          python -m pytest tests/test_audit_logs.py tests/test_backups.py tests/test_recovery_tests.py tests/test_admin.py -v
