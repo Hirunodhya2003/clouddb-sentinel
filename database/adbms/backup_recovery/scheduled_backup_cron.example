@@ -1,0 +1,12 @@
+# Owner: Member 10
+# Example cron configuration for S.P. Apparel automated MySQL backups & weekly DR drills
+# Install with: crontab -e
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+
+# Nightly FULL backup at 02:00 AM IST
+0 2 * * * /opt/clouddb-sentinel/scripts/backup_cron.sh FULL >> /var/log/sp-apparel-backup.log 2>&1
+
+# Weekly isolated recovery validation drill every Sunday at 03:30 AM IST
+30 3 * * 0 /opt/clouddb-sentinel/scripts/restore_test.sh >> /var/log/sp-apparel-recovery.log 2>&1

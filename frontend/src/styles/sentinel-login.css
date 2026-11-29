@@ -1,206 +1,318 @@
-.sentinel-login {
-  --login-navy: #151d2f;
-  --login-blue: #3055e7;
-  --login-slate: #f2f5fa;
-  --login-border: #dbe3f0;
+/* Owner: Member 10 — Official S.P. Apparels Ltd. Animated Login Portal */
 
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  min-height: 100vh;
-  min-height: 100dvh;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  background: var(--login-slate);
-  color: var(--login-navy);
+@keyframes spKenBurns {
+  0%   { transform: scale(1) translate3d(0, 0, 0); }
+  50%  { transform: scale(1.07) translate3d(-1.5%, -1%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
 }
 
-.sentinel-login .sentinel-login-brand {
+@keyframes spFloatUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spWaveDrift {
+  0%   { transform: translateX(0); }
+  50%  { transform: translateX(-18px); }
+  100% { transform: translateX(0); }
+}
+
+.sp-login-page {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  background: #f4f7fc;
+  overflow: hidden;
+}
+
+/* ---------- Left Cinematic S.P. Apparels Hero ---------- */
+.sp-login-hero {
   position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 48px;
+  padding: 0 48px 44px;
+  color: #ffffff;
   overflow: hidden;
-  padding: clamp(32px, 6vw, 96px);
-  background:
-    radial-gradient(ellipse at 90% 5%, var(--login-blue), transparent 60%),
-    var(--login-navy);
-  color: #fff;
+  background: #143b7d;
 }
 
-.sentinel-login-brand::before {
+.sp-login-hero-bg {
   position: absolute;
-  z-index: -1;
   inset: 0;
   background-image:
-    linear-gradient(#ffffff14 1px, transparent 1px),
-    linear-gradient(90deg, #ffffff14 1px, transparent 1px);
-  background-size: 42px 42px;
-  mask-image: linear-gradient(135deg, #000, transparent 75%);
-  content: "";
+    linear-gradient(135deg, rgba(11, 31, 75, 0.78) 0%, rgba(41, 98, 186, 0.62) 60%, rgba(11, 31, 75, 0.88) 100%),
+    url("/sp-apparel-hero.jpg");
+  background-size: cover;
+  background-position: center;
+  animation: spKenBurns 22s ease-in-out infinite;
+  z-index: 0;
+}
+
+/* Signature S.P. Apparels White Curved Top-Left Logo Corner */
+.sp-login-logo-curve {
+  position: relative;
+  z-index: 2;
+  align-self: flex-start;
+  margin-left: -48px;
+  background: #ffffff;
+  padding: 22px 44px 26px 40px;
+  border-bottom-right-radius: 72px;
+  box-shadow: 0 12px 32px rgba(7, 21, 53, 0.22);
+}
+
+.sp-login-hero-center {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+  animation: spFloatUp 0.65s ease-out both;
+}
+
+.sp-login-hero-center h1 {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  color: #ffffff;
+}
+
+.sp-login-script-tagline {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 22px;
+  color: #bfdbfe;
+  margin: 0;
+}
+
+.sp-login-hero-wave {
+  position: absolute;
+  bottom: 0;
+  left: -20px;
+  width: calc(100% + 40px);
+  height: 96px;
+  z-index: 1;
   pointer-events: none;
+  animation: spWaveDrift 12s ease-in-out infinite;
 }
 
-.sentinel-login-mark {
-  display: grid;
-  width: 52px;
-  height: 52px;
-  place-items: center;
-  border: 1px solid #ffffff40;
-  border-radius: 14px;
-  background: #ffffff16;
-  font-weight: 750;
-  letter-spacing: 0.08em;
+/* ---------- Voice Showcase Banner ---------- */
+.sp-voice-showcase {
+  position: relative;
+  z-index: 2;
+  background: rgba(11, 31, 75, 0.58);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(191, 219, 254, 0.25);
+  border-radius: 16px;
+  padding: 20px 22px;
+  color: #ffffff;
+  overflow: hidden;
 }
 
-.sentinel-login .sentinel-login-brand-copy h1 {
-  margin: 10px 0 14px;
-  color: inherit;
-  font-size: clamp(2.5rem, 5.5vw, 6rem);
-  line-height: 1;
-  letter-spacing: -0.055em;
-}
-
-.sentinel-login .sentinel-login-brand-copy p {
-  margin: 0;
-  color: #d4dff2;
-}
-
-.sentinel-login-body {
-  display: grid;
-  min-width: 0;
-  place-items: center;
-  padding: clamp(20px, 5vw, 72px);
-}
-
-.sentinel-login .sentinel-login-form {
-  display: grid;
-  gap: 20px;
-  width: min(100%, 440px);
-  box-sizing: border-box;
-  margin: 0;
-  padding: clamp(24px, 4vw, 44px);
-  border: 1px solid var(--login-border);
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 18px 50px #151d2f12;
-}
-
-.sentinel-login .sentinel-login-form h2 {
-  margin: 0;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  line-height: 1.15;
-  letter-spacing: -0.04em;
-}
-
-.sentinel-login .sentinel-login-form header p {
-  margin: 8px 0 0;
-  color: #526078;
-}
-
-.sentinel-login .sentinel-login-form label {
-  display: grid;
-  gap: 8px;
-  font-weight: 600;
-}
-
-.sentinel-login .sentinel-login-form input,
-.sentinel-login .sentinel-login-form button,
-.sentinel-login .sentinel-login-form .sentinel-signup-button {
-  width: 100%;
-  min-height: 46px;
-  box-sizing: border-box;
-  padding: 10px 13px;
-  border-radius: 10px;
-  font: inherit;
-}
-
-.sentinel-login .sentinel-login-form input {
-  min-width: 0;
-  border: 1px solid #c9d4e7;
-  background: #fff;
-  color: var(--login-navy);
-}
-
-.sentinel-login .sentinel-login-form button {
-  border: 0;
-  background: var(--login-blue);
-  color: #fff;
+.sp-voice-content h3 {
+  margin: 8px 0 6px;
+  font-size: 16px;
   font-weight: 700;
+  color: #ffffff;
+}
+
+.sp-voice-content p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #dbeafe;
+}
+
+.sp-voice-pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+}
+
+.sp-voice-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sp-voice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: #ffffff;
+  color: #143b7d;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sp-voice-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.sp-voice-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
   cursor: pointer;
 }
 
-.sentinel-login .sentinel-login-form button:hover {
-  background: #2444c7;
+.sp-voice-dots {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
 }
 
-.sentinel-login .sentinel-login-form button:disabled {
-  opacity: 0.65;
+.sp-voice-dots button {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.sp-voice-dots button.active {
+  width: 22px;
+  background: #38bdf8;
+}
+
+/* ---------- Right Glassmorphic Login Form ---------- */
+.sp-login-panel {
+  display: grid;
+  place-items: center;
+  padding: 36px 28px;
+  background: radial-gradient(circle at top right, #e8f0fe 0%, #f4f7fc 60%);
+}
+
+.sp-login-card {
+  width: min(430px, 100%);
+  background: #ffffff;
+  border: 1px solid #dbe5f4;
+  border-radius: 18px;
+  padding: 34px 32px;
+  box-shadow: 0 20px 50px rgba(11, 31, 75, 0.1);
+  display: grid;
+  gap: 18px;
+  animation: spFloatUp 0.55s ease-out both;
+}
+
+.sp-login-card-header h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 800;
+  color: #0b1f4b;
+}
+
+.sp-login-card-header p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #5c6b86;
+}
+
+.sp-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sp-input-wrap input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 42px 10px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font: inherit;
+  color: #0b1f4b;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sp-input-wrap input:focus {
+  outline: none;
+  border-color: #2962ba;
+  box-shadow: 0 0 0 3px rgba(41, 98, 186, 0.16);
+}
+
+.sp-eye-btn {
+  position: absolute;
+  right: 10px;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.sp-login-submit {
+  min-height: 46px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #1d4ed8 0%, #2962ba 100%);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sp-login-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(41, 98, 186, 0.35);
+}
+
+.sp-login-submit:disabled {
+  opacity: 0.7;
   cursor: wait;
 }
 
-.sentinel-login .sentinel-login-form .sentinel-signup-button {
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--login-blue);
-  background: #fff;
-  color: #2444c7;
-  font-weight: 700;
-  text-decoration: none;
+.sp-login-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #5c6b86;
+  padding-top: 8px;
+  border-top: 1px solid #edf2f9;
 }
 
-.sentinel-login .sentinel-login-form .sentinel-signup-button:hover {
-  background: #edf1ff;
+.sp-login-footer a {
+  color: #2962ba;
+  font-weight: 600;
 }
 
-.sentinel-login .sentinel-login-form :focus-visible {
-  outline: 3px solid var(--login-blue);
-  outline-offset: 3px;
-}
-
-.sentinel-login .sentinel-login-error {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #fff0f1;
-  color: #9f1239;
-}
-
-.sentinel-signup-names {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.sentinel-auth-switch {
-  margin: 0;
-  color: #526078;
-  text-align: center;
-}
-
-.sentinel-auth-switch a {
-  color: var(--login-blue);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-@media (max-width: 760px) {
-  .sentinel-login {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+@media (max-width: 920px) {
+  .sp-login-page {
+    grid-template-columns: 1fr;
   }
-
-  .sentinel-login .sentinel-login-brand {
-    gap: 24px;
-    padding: 24px;
+  .sp-login-hero {
+    padding: 0 24px 32px;
+    min-height: 360px;
   }
-}
-
-@media (max-width: 480px) {
-  .sentinel-signup-names {
-    grid-template-columns: minmax(0, 1fr);
+  .sp-login-logo-curve {
+    margin-left: -24px;
+    padding: 16px 28px 18px 24px;
   }
 }

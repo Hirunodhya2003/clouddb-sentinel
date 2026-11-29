@@ -1,2 +1,19 @@
 # Owner: Member 10
-# TODO: fill in
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+backups/
+*.sql
+*.sql.gz
+*.log
+.git/
+.gitignore
+tests/

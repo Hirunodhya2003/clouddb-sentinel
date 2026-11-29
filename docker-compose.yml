@@ -1,21 +1,32 @@
+# Owner: Member 10
+# CloudDB Sentinel | S.P. Apparels Ltd. — Fabric & Accessories Inventory System
+# Production-Ready Multi-Service Docker Compose Stack
+
 services:
   mysql:
     image: mysql:8.0
-    container_name: clouddb-sentinel-mysql
+    container_name: sp-apparel-sentinel-mysql
     restart: unless-stopped
-
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --slow-query-log=1
+      - --long-query-time=1
+      - --log-bin=mysql-bin
+      - --binlog-expire-logs-seconds=604800
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-sentinel_root_pass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-clouddb_sentinel}
+      MYSQL_USER: ${MYSQL_USER:-sentinel_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-sentinel_app_pass}
     ports:
-      - "${MYSQL_PORT}:3306"
-
+      - "${MYSQL_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-
+      - backup_data:/var/backups/clouddb_sentinel
+    networks:
+      - sentinel_net
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
@@ -23,5 +34,134 @@ services:
       retries: 10
       start_period: 30s
 
+  mysql_recovery:
+    image: mysql:8.0
+    container_name: sp-apparel-sentinel-mysql-recovery
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-sentinel_root_pass}
+      MYSQL_DATABASE: ${MYSQL_RECOVERY_DATABASE:-clouddb_sentinel_recovery_test}
+      MYSQL_USER: ${MYSQL_USER:-sentinel_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-sentinel_app_pass}
+    volumes:
+      - mysql_recovery_data:/var/lib/mysql
+    networks:
+      - sentinel_net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sp-apparel-sentinel-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mysql_recovery:
+        condition: service_healthy
+    environment:
+      APP_NAME: ${APP_NAME:-CloudDB Sentinel — S.P. Apparel Inventory}
+      APP_ENV: ${APP_ENV:-production}
+      ORG_NAME: ${ORG_NAME:-S.P. Apparels Ltd.}
+      ORG_TAGLINE: ${ORG_TAGLINE:-Dressing the Future}
+      ORG_DOMAIN: ${ORG_DOMAIN:-Fabric & Accessories Inventory}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-clouddb_sentinel}
+      MYSQL_USER: ${MYSQL_USER:-sentinel_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-sentinel_app_pass}
+      MYSQL_RECOVERY_HOST: mysql_recovery
+      MYSQL_RECOVERY_PORT: 3306
+      MYSQL_RECOVERY_DATABASE: ${MYSQL_RECOVERY_DATABASE:-clouddb_sentinel_recovery_test}
+      BACKUP_DIR: /var/backups/clouddb_sentinel
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - backup_data:/var/backups/clouddb_sentinel
+    networks:
+      - sentinel_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api/v1}
+    container_name: sp-apparel-sentinel-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    networks:
+      - sentinel_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/nginx-health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: sp-apparel-sentinel-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    networks:
+      - sentinel_net
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: sp-apparel-sentinel-grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    networks:
+      - sentinel_net
+
+networks:
+  sentinel_net:
+    driver: bridge
+
 volumes:
   mysql_data:
+  mysql_recovery_data:
+  backup_data:
+  prometheus_data:
+  grafana_data:

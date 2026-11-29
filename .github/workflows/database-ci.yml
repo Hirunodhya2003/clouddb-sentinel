@@ -1,2 +1,75 @@
 # Owner: Member 10
-# TODO: fill in
+# CloudDB Sentinel | S.P. Apparel — Database & Backup/Recovery CI Pipeline
+
+name: Database CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+    paths:
+      - "database/**"
+      - "scripts/**"
+      - ".github/workflows/database-ci.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "database/**"
+      - "scripts/**"
+
+jobs:
+  mysql-schema-and-backup-check:
+    name: MySQL 8.0 Auditing, Triggers & Backup Verification
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+          MYSQL_DATABASE: clouddb_sentinel
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_root_password --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate shell scripts syntax
+        run: |
+          bash -n database/adbms/backup_recovery/backup_database.sh
+          bash -n database/adbms/backup_recovery/restore_database.sh
+          bash -n scripts/start.sh
+          bash -n scripts/stop.sh
+          bash -n scripts/health_check.sh
+
+      - name: Execute core & auditing SQL DDL on MySQL 8.0
+        env:
+          MYSQL_PWD: ci_root_password
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -uroot < database/schema/01_create_database.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot < database/modules/users/01_create_roles_table.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot < database/modules/users/03_create_users_table.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot < database/modules/auditing/01_create_audit_logs_table.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot < database/modules/auditing/02_create_backup_records_table.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot < database/modules/auditing/03_create_recovery_tests_table.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot < database/modules/auditing/04_audit_constraints.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot < database/testing/test_backup_recovery.sql
+
+      - name: Run backup & isolated restore smoke test
+        env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_PORT: "3306"
+          MYSQL_DATABASE: clouddb_sentinel
+          MYSQL_USER: root
+          MYSQL_PASSWORD: ci_root_password
+          BACKUP_DIR: /tmp/ci_backups
+        run: |
+          bash database/adbms/backup_recovery/backup_database.sh FULL
+          LATEST_BACKUP=$(ls -t /tmp/ci_backups/*.sql.gz | head -n 1)
+          bash database/adbms/backup_recovery/restore_database.sh "$LATEST_BACKUP" clouddb_sentinel_recovery_test
+          MYSQL_PWD=ci_root_password mysql -h 127.0.0.1 -P 3306 -uroot < database/adbms/backup_recovery/verify_backup.sql
