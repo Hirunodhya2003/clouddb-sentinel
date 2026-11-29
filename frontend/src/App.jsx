@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import "./App.css";
 
+import ErrorBoundary from "./components/common/ErrorBoundary";
 import AppLayout from "./layouts/MainLayout";
 import LoginPage from "./pages/auth/Login";
 import ProtectedRoute from "./pages/auth/ProtectedRoute";
@@ -50,6 +51,7 @@ function guard(permission, element) {
 
 export default function App() {
   return (
+    <ErrorBoundary>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignUp />} />
@@ -98,5 +100,6 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
+    </ErrorBoundary>
   );
 }
