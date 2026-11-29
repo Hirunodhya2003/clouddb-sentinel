@@ -4,10 +4,19 @@ import { useNavigate } from "react-router-dom";
 import { Search, X } from "lucide-react";
 
 const COMMANDS = [
-  { label: "Executive Dashboard", path: "/dashboard", group: "Workspace" },
-  { label: "Fabric & Accessories Products", path: "/products", group: "Inventory" },
-  { label: "Categories", path: "/categories", group: "Inventory" },
-  { label: "Customers & Buyers", path: "/customers", group: "Operations" },
+  { label: "Executive Dashboard", path: "/dashboard", group: "Overview" },
+  { label: "Stock Levels (Fabric & Accessories Inventory)", path: "/inventory", group: "Inventory" },
+  { label: "Low Stock & Reorder Alerts", path: "/inventory/low-stock", group: "Inventory" },
+  { label: "Inventory Stock History", path: "/inventory/history", group: "Inventory" },
+  { label: "Fabrics & Accessories Catalog", path: "/products", group: "Inventory" },
+  { label: "GSM / Size & Colour Variants", path: "/variants", group: "Inventory" },
+  { label: "Material Categories", path: "/categories", group: "Inventory" },
+  { label: "Stock Movements Ledger", path: "/stock-movements", group: "Inventory" },
+  { label: "Stock Adjustments & Reconciliation", path: "/stock-adjustments", group: "Inventory" },
+  { label: "Material & Buyer Returns", path: "/stock-returns", group: "Inventory" },
+  { label: "Fabric & Trim Suppliers", path: "/suppliers", group: "Suppliers & Buyers" },
+  { label: "Apparel Export Buyers", path: "/buyers", group: "Suppliers & Buyers" },
+  { label: "Procurement & Purchase Orders", path: "/purchases", group: "Suppliers & Buyers" },
   { label: "Schema Viewer & ERD", path: "/schema-viewer", group: "Database" },
   { label: "Integrity Check", path: "/integrity-check", group: "Database" },
   { label: "Users Directory", path: "/users", group: "Security" },
@@ -51,7 +60,7 @@ export default function CommandPalette({ open, onClose }) {
           <input
             autoFocus
             type="text"
-            placeholder="Jump to module (e.g. Backups, Audit Logs, Fabrics, Roles)..."
+            placeholder="Jump to module (e.g. Stock Levels, Suppliers, Buyers, Backups, Audit Logs)..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
