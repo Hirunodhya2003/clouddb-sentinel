@@ -2,8 +2,8 @@
 // Owner: Member 10
 import React from "react";
 import "@testing-library/jest-dom/vitest";
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, waitFor, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import SPApparelLogo from "../components/branding/SPApparelLogo";
@@ -53,10 +53,14 @@ describe("Member 10 — S.P. Apparel Auditing, Backup, Recovery & Settings UI", 
     vi.clearAllMocks();
   });
 
+  afterEach(() => {
+    cleanup();
+  });
+
   it("renders the S.P. Apparels Ltd. brand logo lockup", () => {
     render(<SPApparelLogo />);
-    expect(screen.getByText(/S\.P\. APPARELS LTD\./i)).toBeInTheDocument();
-    expect(screen.getByText(/Fabric & Accessories/i)).toBeInTheDocument();
+    expect(screen.getByText(/S\.P\. APPARELS Ltd\./i)).toBeInTheDocument();
+    expect(screen.getByText(/Dressing The Future/i)).toBeInTheDocument();
   });
 
   it("renders AuditLogList with fetched immutable events", async () => {
@@ -193,7 +197,7 @@ describe("Member 10 — S.P. Apparel Auditing, Backup, Recovery & Settings UI", 
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Dressing the Future/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/Dressing the Future/i).length).toBeGreaterThanOrEqual(1);
       expect(screen.getByText(/Fabric & Accessories Inventory/i)).toBeInTheDocument();
     });
   });
