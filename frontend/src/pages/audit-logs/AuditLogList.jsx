@@ -1,5 +1,6 @@
 // Owner: Member 10
 import React, { useCallback, useEffect, useState } from "react";
+import { Download, RefreshCw } from "lucide-react";
 import AuditLogFilters from "../../components/audit/AuditLogFilters";
 import AuditLogTable from "../../components/audit/AuditLogTable";
 import auditService from "../../services/auditService";
@@ -11,6 +12,18 @@ const INITIAL_FILTERS = {
   action_type: "",
   record_id: "",
 };
+
+const QUICK_ACTIONS = ["", "INSERT", "UPDATE", "DELETE", "BACKUP", "RESTORE", "CONFIG_CHANGE"];
+
+function triggerDownload(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 export default function AuditLogList() {
   const [filters, setFilters] = useState(INITIAL_FILTERS);
@@ -54,6 +67,33 @@ export default function AuditLogList() {
     loadData(INITIAL_FILTERS, 1);
   }
 
+  function handleQuickAction(actionType) {
+    const next = { ...filters, action_type: actionType };
+    setFilters(next);
+    setPage(1);
+    loadData(next, 1);
+  }
+
+  function handleExportCsv() {
+    const header = ["audit_id", "created_at", "action_type", "table_name", "record_id", "db_user", "summary"];
+    const rows = logs.map((l) =>
+      header.map((k) => `"${String(l[k] ?? "").replaceAll('"', '""')}"`).join(",")
+    );
+    triggerDownload(
+      `sp-apparel-audit-logs-${new Date().toISOString().slice(0, 10)}.csv`,
+      [header.join(","), ...rows].join("\n"),
+      "text/csv;charset=utf-8"
+    );
+  }
+
+  function handleExportJson() {
+    triggerDownload(
+      `sp-apparel-audit-logs-${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify({ organization: "S.P. Apparels Ltd.", total, exported_at: new Date().toISOString(), items: logs }, null, 2),
+      "application/json"
+    );
+  }
+
   const totalPages = Math.max(1, Math.ceil(total / 20));
 
   return (
@@ -62,12 +102,20 @@ export default function AuditLogList() {
         <div>
           <h1>Immutable Audit Logs</h1>
           <p>
-            S.P. Apparels Ltd. — Real-time database trigger &amp; administrative accountability trail
+            S.P. Apparels Ltd. — Real-time database trigger &amp; administrative compliance trail
           </p>
         </div>
-        <button className="btn-secondary" type="button" onClick={() => loadData(filters, page)}>
-          Refresh Trail
-        </button>
+        <div className="m10-actions">
+          <button className="btn-secondary" type="button" onClick={handleExportCsv} disabled={!logs.length}>
+            <Download size={14} /> Export CSV
+          </button>
+          <button className="btn-secondary" type="button" onClick={handleExportJson} disabled={!logs.length}>
+            <Download size={14} /> Export JSON
+          </button>
+          <button className="btn-secondary" type="button" onClick={() => loadData(filters, page)}>
+            <RefreshCw size={14} /> Refresh
+          </button>
+        </div>
       </header>
 
       {summary && (
@@ -91,6 +139,19 @@ export default function AuditLogList() {
           </div>
         </section>
       )}
+
+      <div className="m10-actions" role="group" aria-label="Quick action filters">
+        {QUICK_ACTIONS.map((act) => (
+          <button
+            key={act || "ALL"}
+            type="button"
+            className={filters.action_type === act ? "btn-primary" : "btn-secondary"}
+            onClick={() => handleQuickAction(act)}
+          >
+            {act || "All Events"}
+          </button>
+        ))}
+      </div>
 
       <AuditLogFilters
         filters={filters}
