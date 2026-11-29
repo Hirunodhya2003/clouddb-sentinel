@@ -50,12 +50,16 @@ import VariantList from "./pages/variants/VariantList";
 
 function ForbiddenPage() {
   return (
-    <main className="app-content">
-      <div className="card">
-        <h1>403 - Forbidden</h1>
-        <p className="card-sub">
+    <main className="app-content" style={{ maxWidth: 560, margin: "48px auto" }}>
+      <div className="card" style={{ display: "grid", gap: "14px" }}>
+        <h1 style={{ margin: 0 }}>403 - Forbidden</h1>
+        <p className="card-sub" style={{ margin: 0 }}>
           You do not have the required S.P. Apparel role or permission to access this resource.
         </p>
+        <div className="m10-actions">
+          <a className="btn-primary" href="/dashboard">Return to Dashboard</a>
+          <a className="btn-secondary" href="/login">Switch Account</a>
+        </div>
       </div>
     </main>
   );
