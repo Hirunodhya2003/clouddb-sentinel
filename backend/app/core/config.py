@@ -32,7 +32,9 @@ class Settings:
     recovery_mysql_port: int = int(os.getenv("MYSQL_RECOVERY_PORT", os.getenv("MYSQL_PORT", "3306")))
     recovery_database: str = os.getenv("MYSQL_RECOVERY_DATABASE", "clouddb_sentinel_recovery_test")
 
-    backup_dir: str = os.getenv("BACKUP_DIR", str(Path(__file__).resolve().parents[3] / "backups"))
+    backup_dir: str = field(
+        default_factory=lambda: os.getenv("BACKUP_DIR", str(Path(__file__).resolve().parents[3] / "backups"))
+    )
     backup_retention_days: int = int(os.getenv("BACKUP_RETENTION_DAYS", "14"))
     audit_retention_days: int = int(os.getenv("AUDIT_RETENTION_DAYS", "365"))
     log_level: str = os.getenv("LOG_LEVEL", "INFO")
