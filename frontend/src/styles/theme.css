@@ -1,0 +1,59 @@
+/* Owner: Member 10 — Unified S.P. Apparels Ltd. Design Tokens (Preserving Existing Corporate Theme) */
+:root {
+  /* Core S.P. Apparels Brand Palette (Strictly Preserved) */
+  --sp-navy: #0b1f4b;
+  --sp-navy-2: #142f6b;
+  --sp-navy-deep: #071535;
+  --sp-blue: #1d5bb8;
+  --sp-blue-royal: #2962ba;
+  --sp-blue-bright: #2563eb;
+  --sp-sky: #38bdf8;
+  --sp-ice: #eef4ff;
+
+  /* Semantic Aliases (Consumed across Member 01–10 stylesheets) */
+  --navy: var(--sp-navy);
+  --navy-2: var(--sp-navy-2);
+  --deep-navy: var(--sp-navy);
+  --corporate-blue: var(--sp-blue-royal);
+  --ice-blue: var(--sp-ice);
+  --navy-text: #c2d4f8;
+  --blue: var(--sp-blue);
+  --blue-dark: #15458f;
+
+  /* Surfaces & Neutrals */
+  --bg: #f4f7fb;
+  --canvas: #f8fafd;
+  --surface: #ffffff;
+  --white: #ffffff;
+  --border: #dfe6f2;
+  --border-strong: #c8d5ea;
+  --text: #10203e;
+  --muted: #5c6b86;
+  --text-muted: #5c6b86;
+
+  /* Status Colors */
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --warning: #b45309;
+  --warning-bg: #fef3c7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+
+  /* Elevation Shadows */
+  --shadow-xs: 0 1px 2px rgba(11, 31, 75, 0.05);
+  --shadow-sm: 0 2px 8px rgba(11, 31, 75, 0.06);
+  --shadow-md: 0 8px 24px rgba(11, 31, 75, 0.08);
+  --shadow-lg: 0 18px 42px rgba(11, 31, 75, 0.14);
+
+  /* Radii & Layout */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --sidebar-w: 262px;
+  --topbar-h: 62px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 150ms var(--ease-out);
+  --transition-base: 220ms var(--ease-out);
+}
