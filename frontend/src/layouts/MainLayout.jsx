@@ -14,6 +14,7 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
+  Menu,
   Package,
   RefreshCcw,
   RotateCcw,
@@ -25,6 +26,7 @@ import {
   SwatchBook,
   Truck,
   Users,
+  X,
 } from "lucide-react";
 import SPApparelLogo from "../components/branding/SPApparelLogo";
 import CommandPalette from "../components/layout/CommandPalette";
@@ -61,7 +63,12 @@ export default function MainLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [apiOnline, setApiOnline] = useState(true);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -93,9 +100,25 @@ export default function MainLayout() {
 
   return (
     <div className="sentinel-shell">
-      <aside className="sentinel-sidebar">
+      {mobileNavOpen && (
+        <div
+          className="sentinel-mobile-backdrop"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside className={`sentinel-sidebar ${mobileNavOpen ? "open" : ""}`}>
         <div className="sentinel-brand">
           <SPApparelLogo />
+          <button
+            type="button"
+            className="sentinel-mobile-close"
+            onClick={() => setMobileNavOpen(false)}
+            aria-label="Close navigation menu"
+          >
+            <X size={18} />
+          </button>
         </div>
 
         <nav className="sentinel-nav" aria-label="Main navigation">
@@ -151,6 +174,14 @@ export default function MainLayout() {
       <div className="sentinel-main-column">
         <header className="sentinel-topbar">
           <div className="sentinel-topbar-left">
+            <button
+              type="button"
+              className="sentinel-mobile-menu-btn"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open navigation menu"
+            >
+              <Menu size={18} />
+            </button>
             <span className="sentinel-org-pill">S.P. Apparels Ltd.</span>
             <span className="sentinel-topbar-sep">/</span>
             <strong className="sentinel-topbar-title">{pageTitle}</strong>
