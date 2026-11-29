@@ -97,14 +97,14 @@ select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(-
 .schema-table td:nth-child(2), .schema-table td:nth-child(5) { word-break: break-word; }
 
 .sentinel-dashboard {
-    --dashboard-navy: #151d2f;
-    --dashboard-blue: #3055e7;
-    --dashboard-muted: #526078;
-    --dashboard-border: #dbe3f0;
+    --dashboard-navy: var(--sp-navy, #0b1f4b);
+    --dashboard-blue: var(--sp-blue-royal, #2962ba);
+    --dashboard-muted: var(--muted, #5c6b86);
+    --dashboard-border: var(--border, #dfe6f2);
 
     display: grid;
-    gap: clamp(24px, 4vw, 40px);
-    width: min(100%, 1240px);
+    gap: clamp(22px, 3.2vw, 32px);
+    width: min(100%, 1280px);
     margin-inline: auto;
     color: var(--dashboard-navy);
 }
