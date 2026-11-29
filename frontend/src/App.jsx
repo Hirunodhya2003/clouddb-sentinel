@@ -21,16 +21,31 @@ import BackupManagement from "./pages/database-admin/BackupManagement";
 import DatabaseAdmin from "./pages/database-admin/DatabaseAdmin";
 import RecoveryTest from "./pages/database-admin/RecoveryTest";
 import IntegrityCheck from "./pages/integrity-check/IntegrityCheck";
+import InventoryDetails from "./pages/inventory/InventoryDetails";
+import InventoryHistory from "./pages/inventory/InventoryHistory";
+import InventoryList from "./pages/inventory/InventoryList";
+import LowStockItems from "./pages/inventory/LowStockItems";
 import CreateProduct from "./pages/products/CreateProduct";
 import EditProduct from "./pages/products/EditProduct";
 import ProductDetails from "./pages/products/ProductDetails";
 import ProductList from "./pages/products/ProductList";
+import PurchaseList from "./pages/purchases/PurchaseList";
 import RolesPage from "./pages/roles/RolesPage";
 import SchemaViewer from "./pages/schema-viewer/SchemaViewer";
 import SystemSettings from "./pages/settings/SystemSettings";
+import StockAdjustment from "./pages/stock-movements/StockAdjustment";
+import StockMovementList from "./pages/stock-movements/StockMovementList";
+import StockReturn from "./pages/stock-movements/StockReturn";
+import CreateSupplier from "./pages/suppliers/CreateSupplier";
+import EditSupplier from "./pages/suppliers/EditSupplier";
+import SupplierList from "./pages/suppliers/SupplierList";
 import UserFormPage from "./pages/users/UserFormpage";
 import UserListPage from "./pages/users/UserList";
 import UserProfilePage from "./pages/users/UserProfilePage";
+import CreateVariant from "./pages/variants/CreateVariant";
+import EditVariant from "./pages/variants/EditVariant";
+import VariantDetails from "./pages/variants/VariantDetails";
+import VariantList from "./pages/variants/VariantList";
 
 function ForbiddenPage() {
   return (
@@ -52,54 +67,81 @@ function guard(permission, element) {
 export default function App() {
   return (
     <ErrorBoundary>
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/signup" element={<SignUp />} />
-      <Route path="/403" element={<ForbiddenPage />} />
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/403" element={<ForbiddenPage />} />
 
-      <Route
-        element={
-          <ProtectedRoute>
-            <AppLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<Navigate to="/dashboard" replace />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<Dashboard />} />
 
-        {/* Member 02: products, categories, schema viewer */}
-        <Route path="/products" element={<ProductList />} />
-        <Route path="/products/new" element={<CreateProduct />} />
-        <Route path="/products/:id/edit" element={<EditProduct />} />
-        <Route path="/products/:id" element={<ProductDetails />} />
-        <Route path="/categories" element={<CategoryList />} />
-        <Route path="/categories/new" element={<CreateCategory />} />
-        <Route path="/categories/:id/edit" element={<EditCategory />} />
-        <Route path="/schema-viewer" element={<SchemaViewer />} />
+          {/* Fabric & Accessories Inventory Suite */}
+          <Route path="/inventory" element={<InventoryList />} />
+          <Route path="/inventory/low-stock" element={<LowStockItems />} />
+          <Route path="/inventory/history" element={<InventoryHistory />} />
+          <Route path="/inventory/:id" element={<InventoryDetails />} />
 
-        <Route path="/customers" element={<CustomerList />} />
-        <Route path="/customers/new" element={<CreateCustomer />} />
-        <Route path="/customers/:id/edit" element={<EditCustomer />} />
-        <Route path="/customers/:id" element={<CustomerDetails />} />
-        <Route path="/integrity-check" element={<IntegrityCheck />} />
+          <Route path="/products" element={<ProductList />} />
+          <Route path="/products/new" element={<CreateProduct />} />
+          <Route path="/products/:id/edit" element={<EditProduct />} />
+          <Route path="/products/:id" element={<ProductDetails />} />
 
-        <Route path="/users" element={guard("user:read", <UserListPage />)} />
-        <Route path="/users/new" element={guard("user:create", <UserFormPage />)} />
-        <Route path="/users/:id" element={guard("user:read", <UserProfilePage />)} />
-        <Route path="/users/:id/edit" element={guard("user:update", <UserFormPage />)} />
-        <Route path="/roles" element={guard("role:read", <RolesPage />)} />
+          <Route path="/variants" element={<VariantList />} />
+          <Route path="/variants/new" element={<CreateVariant />} />
+          <Route path="/variants/:id/edit" element={<EditVariant />} />
+          <Route path="/variants/:id" element={<VariantDetails />} />
 
-        {/* Member 10: Auditing, Backup & Recovery, System Settings */}
-        <Route path="/audit-logs" element={guard("VIEW_AUDIT_LOGS", <AuditLogList />)} />
-        <Route path="/audit-logs/:id" element={guard("VIEW_AUDIT_LOGS", <AuditLogDetails />)} />
-        <Route path="/database-admin" element={guard("MANAGE_SETTINGS", <DatabaseAdmin />)} />
-        <Route path="/database-admin/backups" element={guard("MANAGE_SETTINGS", <BackupManagement />)} />
-        <Route path="/database-admin/recovery-tests" element={guard("MANAGE_SETTINGS", <RecoveryTest />)} />
-        <Route path="/settings" element={guard("MANAGE_SETTINGS", <SystemSettings />)} />
-      </Route>
+          <Route path="/categories" element={<CategoryList />} />
+          <Route path="/categories/new" element={<CreateCategory />} />
+          <Route path="/categories/:id/edit" element={<EditCategory />} />
 
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
-    </Routes>
+          <Route path="/stock-movements" element={<StockMovementList />} />
+          <Route path="/stock-adjustments" element={<StockAdjustment />} />
+          <Route path="/stock-returns" element={<StockReturn />} />
+
+          <Route path="/schema-viewer" element={<SchemaViewer />} />
+          <Route path="/integrity-check" element={<IntegrityCheck />} />
+
+          {/* Suppliers & Buyers (Export Apparel Partners) */}
+          <Route path="/suppliers" element={<SupplierList />} />
+          <Route path="/suppliers/new" element={<CreateSupplier />} />
+          <Route path="/suppliers/:id/edit" element={<EditSupplier />} />
+          <Route path="/purchases" element={<PurchaseList />} />
+
+          <Route path="/buyers" element={<CustomerList />} />
+          <Route path="/buyers/new" element={<CreateCustomer />} />
+          <Route path="/buyers/:id/edit" element={<EditCustomer />} />
+          <Route path="/buyers/:id" element={<CustomerDetails />} />
+          <Route path="/customers" element={<CustomerList />} />
+          <Route path="/customers/new" element={<CreateCustomer />} />
+          <Route path="/customers/:id/edit" element={<EditCustomer />} />
+          <Route path="/customers/:id" element={<CustomerDetails />} />
+
+          {/* Access Control */}
+          <Route path="/users" element={guard("user:read", <UserListPage />)} />
+          <Route path="/users/new" element={guard("user:create", <UserFormPage />)} />
+          <Route path="/users/:id" element={guard("user:read", <UserProfilePage />)} />
+          <Route path="/users/:id/edit" element={guard("user:update", <UserFormPage />)} />
+          <Route path="/roles" element={guard("role:read", <RolesPage />)} />
+
+          {/* Member 10: Auditing, Backup & Recovery, System Settings */}
+          <Route path="/audit-logs" element={guard("VIEW_AUDIT_LOGS", <AuditLogList />)} />
+          <Route path="/audit-logs/:id" element={guard("VIEW_AUDIT_LOGS", <AuditLogDetails />)} />
+          <Route path="/database-admin" element={guard("MANAGE_SETTINGS", <DatabaseAdmin />)} />
+          <Route path="/database-admin/backups" element={guard("MANAGE_SETTINGS", <BackupManagement />)} />
+          <Route path="/database-admin/recovery-tests" element={guard("MANAGE_SETTINGS", <RecoveryTest />)} />
+          <Route path="/settings" element={guard("MANAGE_SETTINGS", <SystemSettings />)} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
     </ErrorBoundary>
   );
 }
