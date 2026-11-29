@@ -47,6 +47,7 @@ const ROUTE_TITLES = {
   "/purchases": "Procurement & Purchase Orders",
   "/schema-viewer": "Database Schema & ERD",
   "/integrity-check": "Data Integrity Verification",
+  "/profile": "My Owner Profile & Security",
   "/users": "Workspace Users",
   "/roles": "Roles & Permissions Matrix",
   "/audit-logs": "Immutable Audit Logs",
@@ -127,6 +128,7 @@ export default function MainLayout() {
 
           <div className="sentinel-nav-group">
             <p>Access Control</p>
+            <NavLink to="/profile"><ShieldCheck size={16} /> My Profile</NavLink>
             <NavLink to="/users"><Users size={16} /> Users</NavLink>
             <NavLink to="/roles"><KeyRound size={16} /> Roles &amp; Permissions</NavLink>
           </div>
@@ -172,6 +174,11 @@ export default function MainLayout() {
               <Activity size={13} />
               {apiOnline ? "System Healthy" : "API Offline"}
             </span>
+
+            <NavLink to="/profile" className="sentinel-user-pill" title="View & edit your owner profile">
+              <span className="sentinel-user-dot">SP</span>
+              <span>My Profile</span>
+            </NavLink>
           </div>
         </header>
 
