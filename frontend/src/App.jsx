@@ -41,6 +41,7 @@ import EditSupplier from "./pages/suppliers/EditSupplier";
 import SupplierList from "./pages/suppliers/SupplierList";
 import UserFormPage from "./pages/users/UserFormpage";
 import UserListPage from "./pages/users/UserList";
+import MyProfile from "./pages/users/MyProfile";
 import UserProfilePage from "./pages/users/UserProfilePage";
 import CreateVariant from "./pages/variants/CreateVariant";
 import EditVariant from "./pages/variants/EditVariant";
@@ -124,7 +125,8 @@ export default function App() {
           <Route path="/customers/:id/edit" element={<EditCustomer />} />
           <Route path="/customers/:id" element={<CustomerDetails />} />
 
-          {/* Access Control */}
+          {/* Access Control & Own Profile */}
+          <Route path="/profile" element={<MyProfile />} />
           <Route path="/users" element={guard("user:read", <UserListPage />)} />
           <Route path="/users/new" element={guard("user:create", <UserFormPage />)} />
           <Route path="/users/:id" element={guard("user:read", <UserProfilePage />)} />
