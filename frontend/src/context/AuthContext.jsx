@@ -1,4 +1,5 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import api from "../services/api";
 
 const AuthContext = createContext(null);
 
@@ -18,6 +19,7 @@ function normalizeKey(value) {
 }
 
 export function AuthProvider({ children }) {
+  const [role, setRole] = useState(() => localStorage.getItem("role") || "");
   const [permissions, setPermissions] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("permissions") || "null") || ADMIN_PERMISSIONS;
@@ -26,18 +28,42 @@ export function AuthProvider({ children }) {
     }
   });
 
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token || token === "demo-token") return;
+    api
+      .get("/auth/me")
+      .then((me) => {
+        if (me?.role) {
+          const r = String(me.role).toUpperCase();
+          setRole(r);
+          localStorage.setItem("role", r);
+        }
+        if (Array.isArray(me?.permissions) && me.permissions.length) {
+          setPermissions(me.permissions);
+          localStorage.setItem("permissions", JSON.stringify(me.permissions));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const value = useMemo(() => ({
+    role,
+    setRole,
     permissions,
     setPermissions,
     can: (permission) => {
       if (!permission) return true;
+      if (role === "ADMIN" || role === "SUPER_ADMIN" || role === "SUPER_ADMINISTRATOR") {
+        return true;
+      }
       const target = normalizeKey(permission);
       return permissions.some((p) => {
         if (String(p).toLowerCase() === String(permission).toLowerCase()) return true;
         return normalizeKey(p) === target;
       });
     },
-  }), [permissions]);
+  }), [role, permissions]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
