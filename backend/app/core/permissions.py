@@ -100,21 +100,28 @@ def get_current_user(
             perms_rows = db.execute(
                 text(
                     """
-                    SELECT COALESCE(p.permission_name, '') AS perm
+                    SELECT p.permission_name, p.permission_code
                     FROM permissions p
                     JOIN role_permissions rp ON rp.permission_id = p.permission_id
                     WHERE rp.role_id = :role_id
                     """
                 ),
                 {"role_id": user_row["role_id"]},
-            ).scalars().all()
+            ).mappings().all()
+
+            perm_set: set[str] = set()
+            for row in perms_rows:
+                if row.get("permission_name"):
+                    perm_set.add(str(row["permission_name"]).upper())
+                if row.get("permission_code"):
+                    perm_set.add(str(row["permission_code"]))
 
             return AuthenticatedUser(
                 user_id=int(user_row["user_id"]),
                 username=str(user_row["username"] or "user"),
                 email=str(user_row["email"] or ""),
                 role_name=str(user_row["role_name"] or "USER").upper(),
-                permissions={str(p).upper() for p in perms_rows if p},
+                permissions=perm_set,
                 is_active=True,
             )
     except HTTPException:
