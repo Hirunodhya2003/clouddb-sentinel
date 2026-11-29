@@ -2,18 +2,28 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
+  AlertTriangle,
+  ArrowLeftRight,
+  Boxes,
+  Building2,
   Database,
   FileSearch,
   HardDriveDownload,
+  History,
   KeyRound,
   Layers,
   LayoutDashboard,
   LogOut,
   Package,
   RefreshCcw,
+  RotateCcw,
   Search,
   Settings,
   ShieldCheck,
+  ShoppingBag,
+  SlidersHorizontal,
+  SwatchBook,
+  Truck,
   Users,
 } from "lucide-react";
 import SPApparelLogo from "../components/branding/SPApparelLogo";
@@ -22,9 +32,19 @@ import "../styles/sentinel-layout.css";
 
 const ROUTE_TITLES = {
   "/dashboard": "Executive Dashboard",
-  "/products": "Fabric & Accessories Catalog",
+  "/inventory": "Fabric & Accessories Stock Levels",
+  "/inventory/low-stock": "Low Stock & Reorder Alerts",
+  "/inventory/history": "Inventory Valuation & Stock History",
+  "/products": "Fabrics & Accessories Catalog",
+  "/variants": "GSM / Size & Colour Variants",
   "/categories": "Material Categories",
-  "/customers": "Global Buyers & Customers",
+  "/stock-movements": "Stock Movements Ledger",
+  "/stock-adjustments": "Stock Adjustments & Reconciliation",
+  "/stock-returns": "Material & Buyer Returns",
+  "/suppliers": "Fabric & Trim Suppliers",
+  "/buyers": "Apparel Export Buyers",
+  "/customers": "Apparel Export Buyers",
+  "/purchases": "Procurement & Purchase Orders",
   "/schema-viewer": "Database Schema & ERD",
   "/integrity-check": "Data Integrity Verification",
   "/users": "Workspace Users",
@@ -79,17 +99,30 @@ export default function MainLayout() {
 
         <nav className="sentinel-nav" aria-label="Main navigation">
           <div className="sentinel-nav-group">
-            <p>Workspace</p>
+            <p>Overview</p>
             <NavLink to="/dashboard" end><LayoutDashboard size={16} /> Dashboard</NavLink>
-            <NavLink to="/customers"><Users size={16} /> Customers</NavLink>
             <NavLink to="/integrity-check"><ShieldCheck size={16} /> Integrity Check</NavLink>
+            <NavLink to="/schema-viewer"><Database size={16} /> Schema Viewer</NavLink>
           </div>
 
           <div className="sentinel-nav-group">
-            <p>Fabric &amp; Accessories</p>
-            <NavLink to="/products"><Package size={16} /> Products</NavLink>
-            <NavLink to="/categories"><Layers size={16} /> Categories</NavLink>
-            <NavLink to="/schema-viewer"><Database size={16} /> Schema Viewer</NavLink>
+            <p>Fabric &amp; Accessories Inventory</p>
+            <NavLink to="/inventory" end><Boxes size={16} /> Stock Levels</NavLink>
+            <NavLink to="/inventory/low-stock"><AlertTriangle size={16} /> Low Stock Alerts</NavLink>
+            <NavLink to="/inventory/history"><History size={16} /> Stock History</NavLink>
+            <NavLink to="/products"><Package size={16} /> Fabrics &amp; Accessories</NavLink>
+            <NavLink to="/variants"><SwatchBook size={16} /> GSM &amp; Colour Variants</NavLink>
+            <NavLink to="/categories"><Layers size={16} /> Material Categories</NavLink>
+            <NavLink to="/stock-movements"><ArrowLeftRight size={16} /> Stock Movements</NavLink>
+            <NavLink to="/stock-adjustments"><SlidersHorizontal size={16} /> Stock Adjustments</NavLink>
+            <NavLink to="/stock-returns"><RotateCcw size={16} /> Returns</NavLink>
+          </div>
+
+          <div className="sentinel-nav-group">
+            <p>Suppliers &amp; Buyers</p>
+            <NavLink to="/suppliers"><Truck size={16} /> Suppliers</NavLink>
+            <NavLink to="/buyers"><Building2 size={16} /> Buyers</NavLink>
+            <NavLink to="/purchases"><ShoppingBag size={16} /> Purchase Orders</NavLink>
           </div>
 
           <div className="sentinel-nav-group">
