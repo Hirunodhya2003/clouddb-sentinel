@@ -14,6 +14,11 @@ from app.database.session import get_db
 router = APIRouter(tags=["Roles & Permissions"])
 
 
+def _normalize_code(raw: str | None) -> str:
+    val = str(raw or "system:view").strip()
+    return val if ":" in val else f"system:{val.lower()}"
+
+
 class RolePermissionsUpdate(BaseModel):
     permissions: list[str]
 
@@ -45,7 +50,7 @@ def list_roles(db: Session = Depends(get_db)) -> list[dict[str, object]]:
                 "name": r["role_name"],
                 "role_name": r["role_name"],
                 "description": r["description"],
-                "permissions": [str(code) for code in perms],
+                "permissions": [_normalize_code(code) for code in perms],
             }
         )
     return results
@@ -61,8 +66,7 @@ def list_permissions(db: Session = Depends(get_db)) -> list[dict[str, object]]:
     ).mappings().all()
     results = []
     for r in rows:
-        raw_code = str(r["permission_code"] or r["permission_name"] or "system:view")
-        code = raw_code if ":" in raw_code else f"system:{raw_code.lower()}"
+        code = _normalize_code(r["permission_code"] or r["permission_name"])
         results.append(
             {
                 "id": r["permission_id"],
@@ -90,14 +94,16 @@ def update_role_permissions(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found.")
 
     db.execute(text("DELETE FROM role_permissions WHERE role_id = :role_id"), {"role_id": role_id})
+    all_perms = db.execute(
+        text("SELECT permission_id, permission_name, permission_code FROM permissions")
+    ).mappings().all()
+    code_to_id = {
+        _normalize_code(p["permission_code"] or p["permission_name"]): p["permission_id"]
+        for p in all_perms
+    }
+
     for code in payload.permissions:
-        perm_id = db.execute(
-            text(
-                "SELECT permission_id FROM permissions "
-                "WHERE permission_code = :code OR permission_name = :code LIMIT 1"
-            ),
-            {"code": code},
-        ).scalar_one_or_none()
+        perm_id = code_to_id.get(_normalize_code(code))
         if perm_id is not None:
             db.execute(
                 text(
