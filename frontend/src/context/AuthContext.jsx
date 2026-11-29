@@ -6,8 +6,16 @@ const ADMIN_PERMISSIONS = [
   "user:read", "user:create", "user:update", "user:delete",
   "role:read", "role:update", "dashboard:read",
   "VIEW_AUDIT_LOGS", "MANAGE_SETTINGS",
-  "audit:read", "settings:manage",
+  "system:view_audit_logs", "system:manage_settings",
+  "system:manage_backups", "system:run_recovery",
 ];
+
+function normalizeKey(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/^system:/, "");
+}
 
 export function AuthProvider({ children }) {
   const [permissions, setPermissions] = useState(() => {
@@ -23,9 +31,11 @@ export function AuthProvider({ children }) {
     setPermissions,
     can: (permission) => {
       if (!permission) return true;
-      if (permissions.includes(permission)) return true;
-      const upper = String(permission).toUpperCase();
-      return permissions.some((p) => String(p).toUpperCase() === upper);
+      const target = normalizeKey(permission);
+      return permissions.some((p) => {
+        if (String(p).toLowerCase() === String(permission).toLowerCase()) return true;
+        return normalizeKey(p) === target;
+      });
     },
   }), [permissions]);
 
