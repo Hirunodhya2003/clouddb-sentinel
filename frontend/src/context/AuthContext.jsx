@@ -5,6 +5,8 @@ const AuthContext = createContext(null);
 const ADMIN_PERMISSIONS = [
   "user:read", "user:create", "user:update", "user:delete",
   "role:read", "role:update", "dashboard:read",
+  "VIEW_AUDIT_LOGS", "MANAGE_SETTINGS",
+  "audit:read", "settings:manage",
 ];
 
 export function AuthProvider({ children }) {
@@ -19,7 +21,12 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     permissions,
     setPermissions,
-    can: (permission) => permissions.includes(permission),
+    can: (permission) => {
+      if (!permission) return true;
+      if (permissions.includes(permission)) return true;
+      const upper = String(permission).toUpperCase();
+      return permissions.some((p) => String(p).toUpperCase() === upper);
+    },
   }), [permissions]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

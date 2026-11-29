@@ -1,0 +1,25 @@
+# Owner: Member 10
+# Prometheus Alert Rules for S.P. Apparel Backup & Recovery Governance
+
+groups:
+  - name: sp_apparel_backup_recovery_alerts
+    rules:
+      - alert: CloudDBSentinelBackendDown
+        expr: up{job="backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          organization: sp_apparel
+        annotations:
+          summary: "CloudDB Sentinel FastAPI backend is down"
+          description: "The S.P. Apparel inventory API has been unreachable for more than 1 minute."
+
+      - alert: CloudDBSentinelMySQLDown
+        expr: mysql_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          organization: sp_apparel
+        annotations:
+          summary: "Primary MySQL 8.0 database is down"
+          description: "Initiate S.P. Apparel disaster recovery runbook immediately."

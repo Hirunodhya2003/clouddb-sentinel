@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Eye, Pencil, UserPlus } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import "../../styles/sentinel-users.css";
 
@@ -87,8 +88,8 @@ export default function UserList() {
         </div>
 
         {can("user:create") && (
-          <Link className="sentinel-users-create" to="/users/new">
-            Create user
+          <Link className="btn-primary" to="/users/new">
+            <UserPlus size={15} /> Create User
           </Link>
         )}
       </header>
@@ -161,7 +162,11 @@ export default function UserList() {
                         <span className="sentinel-users-email">{user.email}</span>
                       </td>
                       <td>{user.employee_code || "—"}</td>
-                      <td>{user.role_name || (user.role_id != null ? `Role ${user.role_id}` : "—")}</td>
+                      <td>
+                        <span className="m10-badge m10-badge-info">
+                          {user.role_name || (user.role_id != null ? `Role ${user.role_id}` : "—")}
+                        </span>
+                      </td>
                       <td>
                         <span className="sentinel-users-status" data-status={accountStatus}>
                           {accountStatus}
@@ -169,10 +174,14 @@ export default function UserList() {
                       </td>
                       <td>
                         {id != null && (
-                          <div className="sentinel-users-actions">
-                            <Link to={`/users/${id}`} aria-label={`View ${name}`}>View</Link>
+                          <div className="m10-actions">
+                            <Link className="sp-action-btn" to={`/users/${id}`} aria-label={`View ${name}`}>
+                              <Eye size={13} /> View
+                            </Link>
                             {can("user:update") && (
-                              <Link to={`/users/${id}/edit`} aria-label={`Edit ${name}`}>Edit</Link>
+                              <Link className="sp-action-btn" to={`/users/${id}/edit`} aria-label={`Edit ${name}`}>
+                                <Pencil size={13} /> Edit
+                              </Link>
                             )}
                           </div>
                         )}
